@@ -9,7 +9,7 @@ CLI for Figma. Two modes: commands and JSX.
 
 ```bash
 # Commands
-figma-use create frame --width 400 --height 300 --fill "#FFF" --layout VERTICAL --gap 16
+figma-use create frame --x 0 --y 0 --width 400 --height 300 --fill "#FFF" --layout VERTICAL --gap 16
 figma-use create icon mdi:home --size 32 --color "#3B82F6"
 figma-use set fill 1:23 "$Colors/Primary"
 
@@ -55,7 +55,7 @@ Start Figma with `--remote-debugging-port=9222` and you're ready.
 **Imperative** — single operations:
 
 ```bash
-figma-use create frame --width 400 --height 300 --fill "#FFF" --radius 12
+figma-use create frame --x 0 --y 0 --width 400 --height 300 --fill "#FFF" --radius 12
 figma-use set fill <id> "#FF0000"
 figma-use node move <id> --x 100 --y 200
 ```
@@ -89,16 +89,9 @@ export default () => (
 )
 ```
 
-**Elements:** `Frame`, `Rectangle`, `Ellipse`, `Text`, `Line`, `Star`, `Polygon`, `Vector`, `Group`, `Icon`, `Image`, `Instance`
+**Elements:** `Frame`, `View`, `Rectangle`, `Rect`, `Ellipse`, `Text`, `Line`, `Icon`, `Image`, `SVG`, `Section`
 
-Use `<Instance>` to create component instances:
-
-```tsx
-<Frame flex="row" gap={8}>
-  <Instance component="59763:10626" />
-  <Instance component="59763:10629" />
-</Frame>
-```
+For component instances, stars, polygons, and vectors, use the imperative `create` commands (`figma-use create instance --component <id> --x 0 --y 0`, `create star`, `create polygon`, `create vector`).
 
 ⚠️ **Always use `--x` and `--y`** to position renders. Don't stack everything at (0, 0).
 
@@ -131,7 +124,7 @@ Load images from URL:
 Convert Figma nodes back to JSX code:
 
 ```bash
-figma-use export jsx <id>           # Minified
+figma-use export jsx <id>           # Formatted by default (uses config pretty: true)
 figma-use export jsx <id> --pretty  # Formatted
 
 # Format options
@@ -215,7 +208,7 @@ export const Primary: StoryObj<typeof Button> = {
 Reference Figma variables in any color option with `var:Name` or `$Name`:
 
 ```bash
-figma-use create rect --width 100 --height 100 --fill 'var:Colors/Primary'
+figma-use create rect --x 0 --y 0 --width 100 --height 100 --fill 'var:Colors/Primary'
 figma-use set fill <id> '$Brand/Accent'
 ```
 
@@ -282,15 +275,6 @@ In JSX:
 | `weight` | fontWeight | `"bold"`, number |
 | `font` | fontFamily | string |
 | `color` | textColor | hex |
-
-**Grid (CSS Grid layout):**
-| Short | Full | Values |
-|-------|------|--------|
-| `display` | layoutMode | `"grid"` |
-| `cols` | gridTemplateColumns | `"100px 1fr auto"` |
-| `rows` | gridTemplateRows | `"auto auto"` |
-| `colGap` | columnGap | number |
-| `rowGap` | rowGap | number |
 
 ## Components (via .figma.tsx)
 
@@ -359,6 +343,7 @@ figma-use diff create --from <id1> --to <id2>
 ```diff
 --- /Card/Header #123:457
 +++ /Card/Header #789:013
+@@ -1,3 +1,3 @@
  type: FRAME
  size: 200 50
 -fill: #FFFFFF
@@ -406,9 +391,9 @@ XPath functions: `contains()`, `starts-with()`, `string-length()`, `not()`, `and
 
 ```bash
 # Create
-figma-use create frame --width 400 --height 300 --fill "#FFF" --layout VERTICAL --gap 16
-figma-use create text --text "Hello" --font-size 24 --fill "#000"
-figma-use create rect --width 100 --height 50 --fill "#F00" --radius 8
+figma-use create frame --x 0 --y 0 --width 400 --height 300 --fill "#FFF" --layout VERTICAL --gap 16
+figma-use create text --x 0 --y 0 --text "Hello" --font-size 24 --fill "#000"
+figma-use create rect --x 0 --y 0 --width 100 --height 50 --fill "#F00" --radius 8
 
 # Find
 figma-use query "//FRAME[@name = 'Header']"
@@ -424,11 +409,11 @@ figma-use variable find "Text/Neutral"     # Search variables by name
 
 # Modify
 figma-use set fill <id> "#FF0000"
-figma-use set radius <id> 12
+figma-use set radius <id> --radius 12
 figma-use set text <id> "New text"
 figma-use set text-resize <id> height   # Wrap text (height auto, fixed width)
 figma-use set layout <id> --mode VERTICAL --gap 12 --padding 16
-figma-use set layout <id> --mode GRID --cols "1fr 1fr 1fr" --rows "auto" --gap 16
+figma-use set layout <id> --mode GRID --cols "1fr 1fr 1fr" --rows "auto" --col-gap 16 --row-gap 16
 figma-use node move <id> --x 100 --y 200
 figma-use node resize <id> --width 300 --height 200
 figma-use node delete <id> [id2...]
@@ -475,7 +460,7 @@ figma-use analyze spacing --grid 8         # Check 8px grid compliance
 
 # Accessibility snapshot — extract interactive elements
 figma-use analyze snapshot                 # Full page
-figma-use analyze snapshot <id> -i         # Interactive only (buttons, inputs, etc.)
+figma-use analyze snapshot --id <id> -i    # Interactive only (buttons, inputs, etc.)
 figma-use analyze snapshot --depth 6       # Limit depth
 ```
 
@@ -650,7 +635,7 @@ Draw, screenshot, adjust, repeat — like a designer tweaking Bezier curves:
 
 ```bash
 # 1. Draw initial shape
-figma-use create vector --path "M 50 0 L 100 100 L 0 100 Z" --fill "#F00"
+figma-use create vector --x 0 --y 0 --path "M 50 0 L 100 100 L 0 100 Z" --fill "#F00"
 
 # 2. Check result
 figma-use export node <id> --output /tmp/shape.png
