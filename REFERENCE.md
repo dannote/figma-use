@@ -46,24 +46,24 @@ CLI args override config values.
 ## Create
 
 ```bash
-figma-use create frame --width 400 --height 300 --fill "#FFF" --radius 12 --layout VERTICAL --gap 16
-figma-use create rect --width 100 --height 50 --fill "#FF0000" --radius 8
-figma-use create ellipse --width 80 --height 80 --fill "#00FF00"
-figma-use create text --text "Hello" --font-size 24 --fill "#000"
-figma-use create line --length 100 --stroke "#000"
-figma-use create polygon --sides 6 --radius 50 --fill "#0000FF"
-figma-use create star --points 5 --inner-radius 20 --outer-radius 50 --fill "#FFD700"
-figma-use create vector --path "M 0 0 L 100 50 L 0 100 Z" --fill "#F00"
-figma-use create component --width 200 --height 100
-figma-use create instance --component <id>
+figma-use create frame --x 0 --y 0 --width 400 --height 300 --fill "#FFF" --radius 12 --layout VERTICAL --gap 16
+figma-use create rect --x 0 --y 0 --width 100 --height 50 --fill "#FF0000" --radius 8
+figma-use create ellipse --x 0 --y 0 --width 80 --height 80 --fill "#00FF00"
+figma-use create text --x 0 --y 0 --text "Hello" --font-size 24 --fill "#000"
+figma-use create line --x 0 --y 0 --length 100 --stroke "#000"
+figma-use create polygon --x 0 --y 0 --size 100 --sides 6 --fill "#0000FF"
+figma-use create star --x 0 --y 0 --size 100 --points 5 --inner-ratio 0.4 --fill "#FFD700"
+figma-use create vector --x 0 --y 0 --path "M 0 0 L 100 50 L 0 100 Z" --fill "#F00"
+figma-use create component --x 0 --y 0 --width 200 --height 100
+figma-use create instance --component <id> --x 0 --y 0
 figma-use create section --name "Section" --x 0 --y 0 --width 600 --height 400
 figma-use create page "Page Name"
-figma-use create slice --width 100 --height 100
+figma-use create slice --x 0 --y 0 --width 100 --height 100
 figma-use create icon mdi:home --size 24 --color "#000"
 figma-use create icon lucide:star --size 48 --component  # as Figma component
 ```
 
-All create commands support `--x`, `--y`, `--parent <id>`, `--name "Name"`.
+Shape/node create commands require `--x` and `--y`, and support `--parent <id>`, `--name "Name"`.
 
 Color options (`--fill`, `--stroke`, `--color`) accept hex (`#RGB`, `#RRGGBB`, `#RRGGBBAA`) or variable references (`var:Colors/Primary`, `$Colors/Primary`).
 
@@ -74,10 +74,10 @@ figma-use set fill <id> "#FF0000"
 figma-use set fill <id> "var:Colors/Primary"
 figma-use set stroke <id> "#000" --weight 2
 figma-use set stroke-align <id> INSIDE|CENTER|OUTSIDE
-figma-use set radius <id> 12
+figma-use set radius <id> --radius 12
 figma-use set radius <id> --top-left 8 --top-right 8 --bottom-left 0 --bottom-right 0
 figma-use set opacity <id> 0.5
-figma-use set rotation <id> 45
+figma-use set rotation <id> --angle 45
 figma-use set visible <id> true|false
 figma-use set locked <id> true|false
 figma-use set text <id> "New text"
@@ -116,7 +116,6 @@ figma-use node replace-with <id> --target <source-id>  # Replace with node/compo
 echo '<Frame .../>' | figma-use node replace-with <id> --stdin  # Replace with JSX
 figma-use node rename <id> "New Name"
 figma-use node move <id> --x 100 --y 200
-figma-use node move <id> --dx 10 --dy -5   # Relative move
 figma-use node resize <id> --width 300 --height 200
 figma-use node set-parent <id> --parent <pid>
 figma-use node to-component <id>           # Convert frame to component
@@ -146,7 +145,6 @@ Attributes: `name`, `width`, `height`, `x`, `y`, `cornerRadius`, `opacity`, `vis
 
 ```bash
 figma-use find --name "Button"             # Find by name (partial match)
-figma-use find --name "Button" --exact     # Exact name match
 figma-use find --type FRAME|TEXT|RECTANGLE|ELLIPSE|COMPONENT|INSTANCE|...
 figma-use find --name "Icon" --type FRAME
 figma-use selection get                    # Get selected nodes
@@ -167,7 +165,7 @@ figma-use export screenshot --output viewport.png
 ## Export JSX
 
 ```bash
-figma-use export jsx <id>                  # Minified output
+figma-use export jsx <id>                  # Formatted by default (uses config pretty: true)
 figma-use export jsx <id> --pretty         # Formatted (uses config or oxfmt)
 figma-use export jsx <id> --match-icons    # Match vectors to Iconify icons
 figma-use export jsx <id> --match-icons --prefer-icons lucide,tabler
@@ -234,7 +232,7 @@ figma-use variable create "Spacing/MD" --collection <id> --type FLOAT --value 16
 figma-use variable set <id> --value "#FF0000"
 figma-use variable set <id> --value "#FF0000" --mode "Dark"
 figma-use variable delete <id>
-figma-use variable bind <node-id> --variable <var-id> --field fills
+figma-use variable bind --node <node-id> --variable <var-id> --field fills
 
 figma-use collection list
 figma-use collection get <id>
@@ -333,7 +331,7 @@ figma-use analyze spacing --grid 8         # Warn if not divisible by 8px
 
 # Snapshot — accessibility tree extraction
 figma-use analyze snapshot                 # Snapshot current page
-figma-use analyze snapshot <id>            # Snapshot specific node
+figma-use analyze snapshot --id <id>       # Snapshot specific node
 figma-use analyze snapshot -i              # Interactive elements only
 figma-use analyze snapshot --depth 6       # Limit tree depth
 figma-use analyze snapshot --no-compact    # Show all wrapper nodes
